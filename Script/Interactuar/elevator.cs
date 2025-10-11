@@ -3,25 +3,22 @@ using UnityEngine;
 
 public class Elevator : InteractClass
 {
-    public bool Arriba = false; // false = abajo, true = arriba
+    public bool Arriba = false;
     public GameObject Suelo;
 
-    [SerializeField] float DistanciaArriba = 5f;
-    [SerializeField] float DistanciaAbajo = 0f;
+    [SerializeField] float AlturaMovimiento = 5f; // cuánto se mueve hacia arriba
     [SerializeField] float Velocidad = 2f;
     [SerializeField] float delay = 2f;
-    private bool puedeInteractuar = true;
 
+    private bool puedeInteractuar = true;
     private bool moviendo = false;
     private float destinoY;
+    private float posicionInicialY;
 
     void Start()
     {
-        destinoY = Suelo.transform.position.y;
-        if (Mathf.Abs(Suelo.transform.position.y - DistanciaArriba) < 0.01f)
-            Arriba = true;
-        else
-            Arriba = false;
+        posicionInicialY = Suelo.transform.position.y;
+        destinoY = posicionInicialY;
     }
 
     public override void Interactuar()
@@ -29,10 +26,11 @@ public class Elevator : InteractClass
         if (!puedeInteractuar || moviendo)
             return;
 
+        // alternar destino relativo
         if (Arriba)
-            destinoY = DistanciaAbajo;
+            destinoY = posicionInicialY;
         else
-            destinoY = DistanciaArriba;
+            destinoY = posicionInicialY + AlturaMovimiento;
 
         moviendo = true;
         puedeInteractuar = false;
@@ -46,7 +44,9 @@ public class Elevator : InteractClass
             float paso = Velocidad * Time.deltaTime;
             float nuevaY = Mathf.MoveTowards(Suelo.transform.position.y, destinoY, paso);
             Suelo.transform.position = new Vector3(
-                Suelo.transform.position.x,nuevaY,Suelo.transform.position.z
+                Suelo.transform.position.x,
+                nuevaY,
+                Suelo.transform.position.z
             );
 
             if (Mathf.Abs(Suelo.transform.position.y - destinoY) < 0.01f)
@@ -57,7 +57,7 @@ public class Elevator : InteractClass
                     Suelo.transform.position.z
                 );
                 moviendo = false;
-                Arriba = destinoY == DistanciaArriba;
+                Arriba = destinoY > posicionInicialY;
             }
         }
     }
@@ -68,4 +68,3 @@ public class Elevator : InteractClass
         puedeInteractuar = true;
     }
 }
-
